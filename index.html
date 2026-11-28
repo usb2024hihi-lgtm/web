@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>English Lab – 4-skills practice (A2 &amp; B1)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F3F7FB;--ink:#1B2A49;--card:#fff;--line:#D5DEEA;--sun:#FFC53D;--sunink:#1B2A49;--ok:#1F9E7E;--bad:#D8452B;--mut:#5B6B86}
+@media(prefers-color-scheme:dark){:root{--bg:#0F1830;--ink:#EAF0FA;--card:#18254A;--line:#2B3B66;--mut:#9FB0CF;--ok:#3CC9A4;--bad:#FF7A5C}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.6 Nunito,system-ui,sans-serif}
+h1,h2,h3,.tab,.lvl{font-family:"Baloo 2",system-ui,sans-serif}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:14px 20px;max-width:900px;margin:auto}
+h1{margin:0;font-size:2rem;font-weight:800}
+.lvls{display:flex;background:var(--card);border:2px solid var(--ink);border-radius:999px;padding:3px}
+.lvl{border:0;background:none;color:var(--ink);padding:6px 18px;border-radius:999px;font-size:1rem;font-weight:800;cursor:pointer}
+.lvl[aria-pressed=true]{background:var(--sun);color:var(--sunink)}
+nav{display:flex;gap:6px;overflow-x:auto;max-width:900px;margin:auto;padding:0 20px}
+.tab{border:2px solid var(--line);background:var(--card);color:var(--ink);padding:6px 16px;border-radius:12px 12px 0 0;font-size:1.05rem;font-weight:600;cursor:pointer;white-space:nowrap}
+.tab[aria-selected=true]{border-color:var(--ink);border-bottom-color:var(--card);background:var(--card);font-weight:800}
+main{max-width:900px;margin:0 20px;margin-inline:auto;background:var(--card);border:2px solid var(--ink);border-radius:0 16px 16px 16px;padding:22px;min-height:340px}
+@media(max-width:940px){main{margin:0 12px}}
+button{font:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.btn{background:var(--ink);color:var(--bg);border:0;border-radius:10px;padding:9px 18px;font-weight:700}
+.btn.alt{background:none;color:var(--ink);border:2px solid var(--ink)}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}
+.opt{display:block;width:100%;text-align:left;margin:8px 0;padding:10px 14px;border:2px solid var(--line);border-radius:10px;background:none;color:var(--ink)}
+.opt:hover:not(:disabled){border-color:var(--ink)}
+.opt.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 18%,transparent)}
+.opt.bad{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 18%,transparent)}
+.passage{background:var(--bg);border-left:6px solid var(--sun);padding:12px 16px;border-radius:8px;font-size:1.1rem}
+.big{font-size:1.6rem;font-family:"Baloo 2",sans-serif;line-height:1.4;margin:10px 0}
+.w.ok{color:var(--ok);font-weight:700}.w.bad{color:var(--bad);text-decoration:underline wavy}
+.score{font:800 2.4rem "Baloo 2",sans-serif}
+.mut{color:var(--mut);font-size:.92rem}
+textarea,input[type=text]{width:100%;font:inherit;padding:10px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+textarea{min-height:150px}
+.chip{display:inline-block;background:var(--bg);border:1px dashed var(--mut);border-radius:8px;padding:2px 10px;margin:3px;cursor:pointer;font-size:.95rem}
+.bar{height:14px;background:var(--line);border-radius:7px;overflow:hidden}.bar i{display:block;height:100%;background:var(--ok)}
+table{width:100%;border-collapse:collapse}td,th{padding:8px 6px;text-align:left;border-bottom:1px solid var(--line)}
+ul.fb{padding-left:20px}.fb .y::marker{content:"✓ "}.fb .n::marker{content:"✗ "}
+.rec{background:var(--bad)!important;color:#fff!important}
+@media(prefers-reduced-motion:no-preference){.rec{animation:p 1s infinite}@keyframes p{50%{opacity:.6}}}
+</style>
+</head>
+<body>
+<header>
+  <h1>English Lab</h1>
+  <div class="lvls" role="group" aria-label="Level">
+    <button class="lvl" data-l="A2">A2 Primary</button>
+    <button class="lvl" data-l="B1">B1 Secondary</button>
+  </div>
+</header>
+<nav role="tablist" id="tabs"></nav>
+<main id="main" aria-live="polite"></main>
+
+<script>
+const SK={listen:"Listening",speak:"Speaking",read:"Reading",write:"Writing",prog:"My progress"};
+const C={ // connectors by level
+ A2:["and","but","because","so","then"],
+ B1:["and","but","because","so","then","however","although","while","when","if","firstly","finally","also"]};
+const D={
+A2:{
+ listen:[
+  {t:"Hi, my name is Mai. I am ten years old. I live in Vinh with my mother, my father and my little brother. On Saturdays we go to the park. I like riding my bike and my brother likes playing football.",
+   q:[{q:"How old is Mai?",o:["Nine","Ten","Eleven"],a:1},{q:"Who does Mai live with?",o:["Her family","Her friends","Her teacher"],a:0},{q:"Where do they go on Saturdays?",o:["The park","The beach","School"],a:0},{q:"What does her brother like?",o:["Riding a bike","Football","Reading"],a:1}]},
+  {t:"Tom gets up at seven o’clock. He has bread and milk for breakfast. Then he walks to school. School starts at eight. After school he does his homework and plays with his dog.",
+   q:[{q:"What time does Tom get up?",o:["Six","Seven","Eight"],a:1},{q:"What does he drink?",o:["Milk","Juice","Water"],a:0},{q:"How does he go to school?",o:["By bus","By bike","On foot"],a:2},{q:"Who does he play with?",o:["His dog","His sister","His cat"],a:0}]}],
+ speak:["I like apples and bananas.","My school is big and beautiful.","What is your favourite colour?","We go to the park on Sunday."],
+ read:[
+  {title:"My pet cat",t:"I have a cat. Her name is Lucy. She is small and white. Lucy likes fish and milk. She sleeps on my bed. In the evening she plays with a ball. I love my cat very much.",
+   q:[{q:"What colour is Lucy?",o:["Black","White","Brown"],a:1},{q:"What does Lucy like?",o:["Fish and milk","Rice and eggs","Apples"],a:0},{q:"Where does she sleep?",o:["On the sofa","On my bed","In a box"],a:1},{q:"True or false: Lucy is a big cat.",o:["True","False"],a:1}]},
+  {title:"A rainy day",t:"It is Sunday. It is rainy, so we stay at home. My sister draws pictures and I read a book. Mum makes hot soup. We have lunch together. In the afternoon the sun comes out and we play in the garden.",
+   q:[{q:"What is the weather in the morning?",o:["Sunny","Rainy","Windy"],a:1},{q:"What does the writer do?",o:["Draws","Reads a book","Cooks"],a:1},{q:"Who makes soup?",o:["Mum","Sister","Dad"],a:0},{q:"True or false: They play in the garden in the afternoon.",o:["True","False"],a:0}]}],
+ write:[
+  {p:"Write about your best friend.",min:25,kw:[["name","called"],["old","years"],["like","likes","love"],["play","playing"]],ideas:"name, age, what he or she likes, what you do together",st:["My best friend is …","He/She is … years old.","We like …"]},
+  {p:"Describe your day.",min:25,kw:[["get up","wake"],["breakfast"],["school"],["homework","play"]],ideas:"get up, breakfast, school, after school",st:["I get up at …","I go to school by …","After school I …"]}]},
+B1:{
+ listen:[
+  {t:"Last summer, my family took a trip to Da Nang. We stayed in a small hotel near the beach for five days. Every morning we swam in the sea, and in the evening we ate fresh seafood. Unfortunately, it rained on the last day, so we visited a museum instead.",
+   q:[{q:"How long did they stay?",o:["Three days","Five days","A week"],a:1},{q:"Where was the hotel?",o:["In the mountains","Near the beach","In the centre"],a:1},{q:"Why did they visit a museum?",o:["It rained","They were tired","It was free"],a:0},{q:"What did they eat in the evening?",o:["Pizza","Seafood","Noodles"],a:1}]},
+  {t:"Linh is preparing for an English speaking contest. She practises for thirty minutes every evening and records herself on her phone. Although she feels nervous, her teacher says her pronunciation is improving quickly.",
+   q:[{q:"How long does Linh practise?",o:["Fifteen minutes","Thirty minutes","An hour"],a:1},{q:"What does she use to record herself?",o:["A camera","A phone","A laptop"],a:1},{q:"How does Linh feel?",o:["Nervous","Bored","Angry"],a:0},{q:"What does her teacher say?",o:["She is late","Her pronunciation is improving","She should stop"],a:1}]}],
+ speak:["I usually go to school by bike because it is healthy.","Yesterday I visited my grandparents and helped them in the garden.","If it rains tomorrow, we will stay at home and read books.","Learning English is difficult, but it is also very useful."],
+ read:[
+  {title:"Plastic in the ocean",t:"Every year, millions of tons of plastic end up in the ocean. Animals such as turtles and birds often mistake plastic bags for food, which makes them very sick. However, we can help. Using cloth bags, refusing plastic straws and recycling bottles are simple actions. If everyone makes small changes, the sea will become cleaner.",
+   q:[{q:"Why do animals get sick?",o:["They mistake plastic for food","The water is hot","They swim too far"],a:0},{q:"Which action is NOT suggested?",o:["Using cloth bags","Refusing straws","Throwing bottles into the sea"],a:2},{q:"What is the main idea?",o:["Small changes can help the sea","Turtles are dangerous","Plastic is cheap"],a:0},{q:"True or false: The writer thinks only governments can solve the problem.",o:["True","False"],a:1}]},
+  {title:"A new school club",t:"Our school has started a coding club. Students meet every Wednesday after class. At first, many of us thought coding would be boring, but now we are building small games. Our teacher says that the club teaches patience as well as technology, because we often have to fix mistakes.",
+   q:[{q:"When does the club meet?",o:["Monday","Wednesday","Friday"],a:1},{q:"What did students think at first?",o:["It would be boring","It would be easy","It would be expensive"],a:0},{q:"What do they build?",o:["Robots","Small games","Websites for shops"],a:1},{q:"According to the teacher, the club teaches…",o:["Only technology","Patience and technology","Sports"],a:1}]}],
+ write:[
+  {p:"Write about a holiday you remember.",min:60,kw:[["last","yesterday","ago"],["went","visited","stayed","travelled"],["because","so"],["enjoyed","fun","beautiful","amazing"]],ideas:"when, where, what you did, how you felt",st:["Last summer I …","We stayed in …","The best part was … because …"]},
+  {p:"Should students use phones at school? Give your opinion.",min:60,kw:[["think","opinion","believe"],["because"],["however","but","although"],["should","shouldn’t","must"]],ideas:"your opinion, two reasons, one opposite view",st:["In my opinion, …","Firstly, …","However, some people think …"]}]}
+};
+
+let lvl=localStorage.getItem("elab-lvl")||"A2",skill="listen",ix={listen:0,speak:0,read:0,write:0};
+let P={};try{P=JSON.parse(localStorage.getItem("elab-p")||"{}")}catch(e){}
+const $=s=>document.querySelector(s),M=$("#main");
+const lp=()=>P[lvl]=P[lvl]||{listen:[],speak:[],read:[],write:[]};
+function rec(s,pct){lp()[s].push(pct);const d=new Date().toISOString().slice(0,10);P.days=P.days||[];if(!P.days.includes(d))P.days.push(d);try{localStorage.setItem("elab-p",JSON.stringify(P))}catch(e){}}
+
+/* --- speech --- */
+function say(text,rate){if(!window.speechSynthesis)return alert("Speech playback is not supported in this browser.");speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang="en-US";u.rate=rate||(lvl==="A2"?.85:.95);const v=speechSynthesis.getVoices().find(v=>/^en[-_]/i.test(v.lang));if(v)u.voice=v;speechSynthesis.speak(u)}
+const norm=s=>s.toLowerCase().replace(/[’']/g,"").replace(/[^a-z0-9\s]/g," ").split(/\s+/).filter(Boolean);
+function grade(target,heard){const a=norm(target),b=norm(heard),n=a.length,m=b.length;const L=Array.from({length:n+1},()=>Array(m+1).fill(0));
+ for(let i=1;i<=n;i++)for(let j=1;j<=m;j++)L[i][j]=a[i-1]===b[j-1]?L[i-1][j-1]+1:Math.max(L[i-1][j],L[i][j-1]);
+ const ok=Array(n).fill(false);let i=n,j=m;while(i>0&&j>0){if(a[i-1]===b[j-1]){ok[i-1]=true;i--;j--}else if(L[i-1][j]>=L[i][j-1])i--;else j--}
+ return{words:a,ok,pct:Math.round(L[n][m]/n*100)}}
+
+/* --- MCQ engine --- */
+function quiz(box,qs,s,done){let i=0,sc=0;(function show(){
+ if(i>=qs.length){const pct=Math.round(sc/qs.length*100);rec(s,pct);box.innerHTML=`<p class="score">${sc}/${qs.length}</p><p>${pct>=75?"Great work!":pct>=50?"Good try. Read or listen again and improve your score.":"Keep practising. Try the same text once more."}</p>`;done&&done();return}
+ const q=qs[i];box.innerHTML=`<h3>${i+1}/${qs.length}. ${q.q}</h3>`+q.o.map((o,k)=>`<button class="opt" data-k="${k}">${o}</button>`).join("")+`<div id="nx"></div>`;
+ box.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{const k=+b.dataset.k;if(k===q.a)sc++;box.querySelectorAll(".opt").forEach((x,j)=>{x.disabled=true;if(j===q.a)x.classList.add("ok");else if(j===k)x.classList.add("bad")});
+  box.querySelector("#nx").innerHTML=`<div class="row"><button class="btn" id="go">${i+1<qs.length?"Next question":"See my score"}</button></div>`;const g=box.querySelector("#go");g.onclick=()=>{i++;show()};g.focus()})})()}
+
+const nextBtn=s=>`<div class="row"><button class="btn alt" id="nxt">Next exercise</button></div>`;
+function wireNext(s){const n=$("#nxt");if(n)n.onclick=()=>{ix[s]=(ix[s]+1)%D[lvl][s].length;draw()}}
+
+/* --- views --- */
+function listen(){const e=D[lvl].listen[ix.listen%D[lvl].listen.length];
+ M.innerHTML=`<h2>Listening</h2><p>Listen, then answer the questions. You can play it as many times as you like.</p>
+ <div class="row"><button class="btn" id="p1">▶ Play</button><button class="btn alt" id="p2">Play slowly</button><button class="btn alt" id="tr">Show text</button></div>
+ <div class="passage" id="ptxt" hidden>${e.t}</div><div id="qz"></div><div id="after"></div>`;
+ $("#p1").onclick=()=>say(e.t);$("#p2").onclick=()=>say(e.t,.6);
+ $("#tr").onclick=()=>{const p=$("#ptxt");p.hidden=!p.hidden;$("#tr").textContent=p.hidden?"Show text":"Hide text"};
+ quiz($("#qz"),e.q,"listen",()=>{$("#ptxt").hidden=false;$("#after").innerHTML=nextBtn();wireNext("listen")})}
+
+function speak(){const arr=D[lvl].speak,t=arr[ix.speak%arr.length];
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ M.innerHTML=`<h2>Speaking</h2><p>Listen to the model, press the microphone and read the sentence aloud.</p>
+ <p class="big" id="tg">${t}</p>
+ <div class="row"><button class="btn alt" id="m1">▶ Model</button><button class="btn" id="mic">🎤 Speak</button><button class="btn alt" id="nxt">Next sentence</button></div>
+ <div id="fb"></div>${SR?"":`<p class="mut">This browser cannot listen to you. Use Chrome, Edge or Safari, or type what you said:</p><input type="text" id="man" aria-label="What you said"><div class="row"><button class="btn" id="chk">Check</button></div>`}`;
+ $("#m1").onclick=()=>say(t);$("#nxt").onclick=()=>{ix.speak++;draw()};
+ const show=(h)=>{const g=grade(t,h);rec("speak",g.pct);
+  $("#tg").innerHTML=g.words.map((w,i)=>`<span class="w ${g.ok[i]?"ok":"bad"}">${w}</span>`).join(" ");
+  $("#fb").innerHTML=`<p class="score">${g.pct}%</p><p>${g.pct>=85?"Excellent! Clear and accurate.":g.pct>=60?"Good. Practise the red words, then try again.":"Not yet. Listen to the model and try again, slowly."}</p><p class="mut">I heard: “${h||"…"}”</p>`};
+ if(SR){const mic=$("#mic");mic.onclick=()=>{const r=new SR();r.lang="en-US";r.maxAlternatives=3;mic.classList.add("rec");mic.textContent="Listening…";
+  r.onresult=ev=>{let best=null;for(const a of ev.results[0]){const g=grade(t,a.transcript);if(!best||g.pct>best.p)best={p:g.pct,h:a.transcript}}show(best.h)};
+  r.onerror=ev=>{$("#fb").innerHTML=`<p>${ev.error==="not-allowed"?"Please allow the microphone and try again.":"I could not hear you. Try again."}</p>`};
+  r.onend=()=>{mic.classList.remove("rec");mic.textContent="🎤 Speak"};try{r.start()}catch(e){}}}
+ else $("#chk").onclick=()=>show($("#man").value)}
+
+function read(){const e=D[lvl].read[ix.read%D[lvl].read.length];
+ M.innerHTML=`<h2>Reading</h2><h3>${e.title}</h3><div class="passage">${e.t}</div><div class="row"><button class="btn alt" id="rd">🔊 Read aloud</button></div><div id="qz"></div><div id="after"></div>`;
+ $("#rd").onclick=()=>say(e.t);
+ quiz($("#qz"),e.q,"read",()=>{$("#after").innerHTML=nextBtn();wireNext("read")})}
+
+function write(){const e=D[lvl].write[ix.write%D[lvl].write.length];
+ M.innerHTML=`<h2>Writing</h2><h3>${e.p}</h3><p class="mut">Write at least ${e.min} words. Include: ${e.ideas}.</p>
+ <div>${e.st.map(s=>`<span class="chip" tabindex="0" role="button">${s}</span>`).join("")}</div>
+ <textarea id="tx" aria-label="Your writing"></textarea><p class="mut" id="wc">0 words</p>
+ <div class="row"><button class="btn" id="ev">Check my writing</button><button class="btn alt" id="nxt">Next topic</button></div><div id="fb"></div>`;
+ const tx=$("#tx");tx.oninput=()=>$("#wc").textContent=(tx.value.trim().split(/\s+/).filter(Boolean).length)+" words";
+ document.querySelectorAll(".chip").forEach(c=>{const f=()=>{tx.value+=(tx.value&&!/\s$/.test(tx.value)?" ":"")+c.textContent.replace("…","");tx.focus();tx.oninput()};c.onclick=f;c.onkeydown=k=>{if(k.key==="Enter"||k.key===" "){k.preventDefault();f()}}});
+ $("#nxt").onclick=()=>{ix.write++;draw()};
+ $("#ev").onclick=()=>{const s=tx.value.trim(),low=s.toLowerCase(),w=norm(s),n=w.length,fb=[];let sc=0;
+  if(n<5){$("#fb").innerHTML="<p>Write a few sentences first.</p>";return}
+  const a=Math.min(n/e.min,1)*30;sc+=a;fb.push([a>=30,`Length: ${n} words (aim for ${e.min}+)`]);
+  const hit=e.kw.filter(g=>g.some(k=>low.includes(k))),b=hit.length/e.kw.length*30;sc+=b;fb.push([b>=30,`Ideas covered: ${hit.length}/${e.kw.length}${hit.length<e.kw.length?" – add: "+e.ideas:""}`]);
+  const sen=s.split(/(?<=[.!?])\s+/).filter(Boolean),cap=sen.filter(x=>/^[A-Z]/.test(x)).length/sen.length,end=/[.!?]$/.test(s),lowI=/\bi\b/.test(s.replace(/[’']/g,"'"));
+  const c=cap*12+(end?4:0)+(lowI?0:4);sc+=c;fb.push([cap===1,"Every sentence starts with a capital letter"]);fb.push([end,"The text ends with . ! or ?"]);fb.push([!lowI,"“I” is always a capital letter"]);
+  const cn=w.filter(x=>C[lvl].includes(x)).length,d=Math.min(cn/(lvl==="A2"?2:3),1)*10;sc+=d;fb.push([d>=10,`Linking words used: ${cn} (${C[lvl].slice(0,6).join(", ")}…)`]);
+  const u=new Set(w).size/n,v=Math.min(u/.6,1)*10;sc+=v;fb.push([v>=10,"Word variety: avoid repeating the same words"]);
+  sc=Math.round(sc);rec("write",sc);
+  $("#fb").innerHTML=`<p class="score">${sc}/100 ${"★".repeat(Math.round(sc/20))}${"☆".repeat(5-Math.round(sc/20))}</p><ul class="fb">${fb.map(f=>`<li class="${f[0]?"y":"n"}">${f[1]}</li>`).join("")}</ul><p class="mut">This check looks at length, ideas, punctuation and linking words. Your teacher checks the meaning.</p>`}}
+
+function prog(){const p=lp(),avg=a=>a.length?Math.round(a.reduce((x,y)=>x+y,0)/a.length):0;
+ const rows=["listen","speak","read","write"].map(s=>`<tr><td>${SK[s]}</td><td>${p[s].length}</td><td>${p[s].length?Math.max(...p[s]):"–"}</td><td style="width:40%"><div class="bar" role="img" aria-label="Average ${avg(p[s])}%"><i style="width:${avg(p[s])}%"></i></div></td><td>${avg(p[s])}%</td></tr>`).join("");
+ const all=["listen","speak","read","write"].flatMap(s=>p[s]),days=(P.days||[]).length;
+ M.innerHTML=`<h2>My progress – ${lvl}</h2><p class="score">${avg(all)}%</p><p class="mut">Average over ${all.length} tries · ${days} practice day${days===1?"":"s"}. Saved on this device.</p>
+ <table><tr><th>Skill</th><th>Tries</th><th>Best</th><th>Average</th><th></th></tr>${rows}</table>
+ <div class="row"><button class="btn alt" id="rs">Reset ${lvl} progress</button></div>`;
+ $("#rs").onclick=()=>{if(confirm("Delete all "+lvl+" progress on this device?")){P[lvl]={listen:[],speak:[],read:[],write:[]};try{localStorage.setItem("elab-p",JSON.stringify(P))}catch(e){}prog()}}}
+
+const V={listen,speak,read,write,prog};
+function draw(){speechSynthesis&&speechSynthesis.cancel();
+ document.querySelectorAll(".lvl").forEach(b=>b.setAttribute("aria-pressed",b.dataset.l===lvl));
+ $("#tabs").innerHTML=Object.entries(SK).map(([k,v])=>`<button class="tab" role="tab" aria-selected="${k===skill}" data-k="${k}">${v}</button>`).join("");
+ document.querySelectorAll(".tab").forEach(t=>t.onclick=()=>{skill=t.dataset.k;draw()});V[skill]()}
+document.querySelectorAll(".lvl").forEach(b=>b.onclick=()=>{lvl=b.dataset.l;try{localStorage.setItem("elab-lvl",lvl)}catch(e){}ix={listen:0,speak:0,read:0,write:0};draw()});
+if(window.speechSynthesis)speechSynthesis.onvoiceschanged=()=>{};
+draw();
+</script>
+</body>
+</html>
